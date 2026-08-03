@@ -49,18 +49,14 @@ Payer ──→ One-Time Address (public)
 
 ---
 
-## 📦 Files
+## 📦 Contract
+- Sender and receiver identities are NEVER stored on-chain in the clear. Both parties are represented only by pseudonymous public commitments derived from a local secret key
+- Payment amounts move between opaque account commitments not real-world addresses
+- Age verification never touches a government ID on-chain. The ID is read by a witness  function that runs LOCALLY on the receiver's own device. The circuit only receives the witness's boolean output on (age >= 18) plus a one-time nullifier that is committed to the ledger
+- A receiver can be marked "age-verified" exactly once per nullifier which stops the same underlying credential from being replayed to mint multiple fake verified identities while still not linking the nullifier back to a real name/document
+- The contract deliberately does NOT implement KYC/AML, sanctions screening, tax reporting, or platform-specific compliance logic for age verification according to USC. 2257 Jurisdiction.
 
-| File | Description |
-|---|---|
-| `onyx_payment.compact` | Compact ZK smart contract for Midnight Network |
-| `onyx-sdk.ts` | TypeScript witness functions + SDK integration layer |
-| `onyx-dapp.html` | Full frontend dApp UI |
 
-
-- Indexer: `https://indexer.testnet.midnight.network/graphql`
-- Proof Server: `https://proof-server.testnet.midnight.network`
-- Node RPC: `https://rpc.testnet.midnight.network`
 
 
 ## 🔐 Privacy Guarantees

@@ -1,0 +1,95 @@
+pragma language_version >= 0.16 && <= 0.25;
+
+import CompactStandardLibrary;
+
+//account balance commitments
+export ledger balances: Map<Bytes<32>, Uint<64>>;
+
+// verifies account with credentials are registered to prebent double registration
+export ledger ageNullifiers: Map<Bytes<32>, Boolean>;
+
+// confirms accounts is allowed to receive payment & age-proof
+export ledger receiverApproved: Map<Bytes<32>, Boolean>;
+
+// total amount of shielded funds in the contract
+export ledger totalShielded: Uint<64>;
+
+
+// local secret key locally stored
+witness localSecretKey(): Bytes<32>;
+
+
+// return boolean on government ID age proof offchain + hash of document number
+witness governmentIdAgeProof(): [Boolean, Bytes<32>];
+
+//account commitment from secret key
+circuit accountOf(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Bytes<32>>(sk);
+}
+
+// receiver proofs ID age proofs and registers account to receive payments
+export circuit registerAsVerifiedReceiver(): [] {
+  const sk = localSecretKey();
+  const account = accountOf(sk);
+
+  const [isOver18, nullifier] = governmentIdAgeProof();
+  assert(isOver18, "Age verification failed: must be 18 or older");
+  const publicNullifier = disclose(nullifier);
+  assert(!ageNullifiers.member(publicNullifier),
+    "This identity credential has already been used to register an account");
+
+  const publicAccount = disclose(account);
+  ageNullifiers.insert(publicNullifier, true);
+  receiverApproved.insert(publicAccount, true);
+}
+
+
+// deposit shielded funds into the contract with account commitment & amount unshielded
+export circuit deposit(amount: Uint<64>): [] {
+  assert(amount > 0 as Uint<64>, "Deposit amount must be positive");
+
+  const sk = localSecretKey();
+  const account = disclose(accountOf(sk));
+
+  const current = balances.member(account) ? balances.lookup(account) : 0 as Uint<64>;
+  const updated = (current + amount) as Uint<64>;
+  balances.insert(account, disclose(updated));
+
+  const newTotal = (totalShielded + amount) as Uint<64>;
+  totalShielded = disclose(newTotal);
+}
+
+
+
+// Shielded payment from sender to age verified receiver with account commitments and amount unshielded public on ledger
+export circuit pay(receiverAccountIn: Bytes<32>, amount: Uint<64>): [] {
+  assert(amount > 0 as Uint<64>, "Payment amount must be positive");
+  const receiverAccount = disclose(receiverAccountIn);
+  assert(receiverApproved.member(receiverAccount) &&
+         receiverApproved.lookup(receiverAccount),
+    "Receiver has not completed 18+ verification");
+
+  const sk = localSecretKey();
+  const senderAccount = disclose(accountOf(sk));
+
+  assert(balances.member(senderAccount), "Sender has no shielded balance");
+  const senderBalance = balances.lookup(senderAccount);
+  assert(senderBalance >= amount, "Insufficient shielded balance");
+
+  const newSenderBalance = (senderBalance - amount) as Uint<64>;
+  balances.insert(senderAccount, disclose(newSenderBalance));
+
+  const receiverBalance = balances.member(receiverAccount)
+    ? balances.lookup(receiverAccount)
+    : 0 as Uint<64>;
+  const newReceiverBalance = (receiverBalance + amount) as Uint<64>;
+  balances.insert(receiverAccount, disclose(newReceiverBalance));
+}
+
+
+// users's private balance commitment is disclosed to the user for offchain use 
+export circuit myBalance(): Uint<64> {
+  const sk = localSecretKey();
+  const account = disclose(accountOf(sk));
+  return balances.member(account) ? balances.lookup(account) : 0 as Uint<64>;
+}
