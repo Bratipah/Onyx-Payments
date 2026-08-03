@@ -1,20 +1,18 @@
 import { Navbar } from '@/components/navbar'
 import { Hero } from '@/components/hero'
 import { PrivacyGuarantees } from '@/components/privacy-guarantees'
-import { DashboardTabs } from '@/components/dashboard-tabs'
-import { TerminalLog } from '@/components/terminal-log'
-import { AddressCards } from '@/components/address-cards'
+
 
 export default function Page() {
   return (
     <>
       <Navbar />
-      <main className="relative z-10 mx-auto max-w-6xl px-4 py-16 pb-24">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 py-5">
         <Hero />
 
         <PrivacyGuarantees />
 
-        <section className="mt-20 pt-12 border-t border-border">
+        {/* <section className="mt-20 pt-12 border-t border-border">
           <h2 className="text-2xl font-bold mb-8">Dashboard</h2>
           <DashboardTabs />
         </section>
@@ -34,7 +32,7 @@ export default function Page() {
               <AddressCards />
             </div>
           </div>
-        </section>
+        </section> */}
       </main>
     </>
   )

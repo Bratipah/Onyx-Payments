@@ -3,7 +3,7 @@ export function Hero() {
     <div className="text-center py-16 px-4">
       <div className="inline-flex items-center gap-2 bg-dust/10 border border-dust/30 rounded-full px-3.5 py-1.5 mb-6">
         <span className="text-xs font-mono font-semibold tracking-widest text-dust uppercase">
-          On Midnight Network
+          Live on Midnight 
         </span>
       </div>
 

@@ -5,7 +5,6 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'Onyx — Zero-Knowledge Financial Privacy',
   description: 'Zero-knowledge proof-based financial privacy platform',
-  generator: 'v0.app',
 }
 
 export const viewport: Viewport = {
