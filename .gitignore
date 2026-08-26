@@ -5,3 +5,5 @@
 /.docker
 /contract/managed
 /.midnight-expert
+.envrc
+.env.prepod

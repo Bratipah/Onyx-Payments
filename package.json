@@ -7,7 +7,11 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "compile": "compact compile contract/onyx.compact",
+    "compile": "compact compile contract/onyx.compact contract/managed/onyx-payments",
+    "lint": "compact-zkir-lint -r contract/managed/onyx-payments/zkir",
+    "proof:up": "docker compose up -d --wait proof-server",
+    "proof:down": "docker compose stop proof-server",
+    "test:preview": "MIDNIGHT_NETWORK=preview NODE_OPTIONS='--experimental-vm-modules' vitest run src/test/onyx.test.ts",
     "test": "NODE_OPTIONS='--experimental-vm-modules' vitest run",
     "test:local": "MIDNIGHT_NETWORK=local yarn test",
     "env:up": "docker compose up -d --wait",

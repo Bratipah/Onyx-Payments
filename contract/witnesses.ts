@@ -71,7 +71,6 @@ export function governmentIdAgeProof(): [boolean, Uint8Array] {
   return [isOver18, nullifier];
 }
 
-
 function computeAgeFromDob(dobIso: string): number {
   const dob = new Date(dobIso);
   const now = new Date();
