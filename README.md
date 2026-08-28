@@ -46,6 +46,48 @@ Payer ──→ One-Time Address (public)
        reveals NOTHING else)
 ```
 
+```
+┌──────────────────────────────────────┐
+│ Alice's wallet                       │
+│                                      │
+│ 1. Discover shielded NIGHT coins     │
+│ 2. Select coins covering amount+fee  │
+│ 3. Create Zswap input(s)             │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│ Compact circuit                      │
+│                                      │
+│ authorizeShieldedPayment(            │
+│     bobApplicationAccount,           │
+│     amount                           │
+│ )                                    │
+│                                      │
+│ Checks:                              │
+│ ✓ Alice registered                   │
+│ ✓ Bob registered                     │
+│ ✓ Alice != Bob                       │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│ Zswap outputs                        │
+│                                      │
+│ Output 1:                            │
+│     amount → Bob's shielded key      │
+│                                      │
+│ Output 2:                            │
+│     change → Alice's shielded key    │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+             ZK proof
+                   │
+                   ▼
+           Midnight network
+```
+
 **Public information:** A payment happened.  
 **Private information:** Amount, recipient, timing, memo — ALL shielded.
 
@@ -145,7 +187,112 @@ export ledger creator_registry: Map<Bytes<32>, Boolean>; // Pseudonymous IDs
 - `generateOneTimeAddress()` — Fresh unlinkable address per interaction
 - `verifyPaymentForWithdrawal()` — Prove ownership for fiat off-ramp
 
+## 
+
 ---
+
+### Project Usecases
+This type of shielded payment could be used for different usecases and later we will add features supporting this specific usecases
+- Content creators sending funds in platforms that limit age restrictions like Dating sites
+- B2C / C2B customers paying for good or services
+
+### Installation
+
+Clone the repository:
+
+git clone https://github.com/Bratipah/Onyx-Payments
+
+cd Onyx-Payments
+
+Install dependencies:
+
+npm install
+
+Verify the installed version:
+
+compact list
+
+Contract Compilation
+
+Move into the contract directory:
+
+cd contract
+
+Compile the contract using your configured Compact project tooling.
+
+A typical workflow should look conceptually like:
+
+npm run build
+
+or:
+
+compact compile
+
+### Testing
+
+The test suite should cover the following cases.
+
+#### Registration
+✓ User over 18 can register
+
+✓ User under 18 is rejected
+
+✓ Credential nullifier is stored
+
+✓ Same credential cannot register twice
+
+✓ Registered account is marked eligible
+#### Deposits
+✓ Registered user can initiate deposit
+
+✓ Unregistered user is rejected
+
+✓ Zero deposit is rejected
+
+✓ Shielded output is created correctly
+#### Payments
+✓ Registered sender can pay registered receiver
+
+✓ Unregistered sender is rejected
+
+✓ Unregistered receiver is rejected
+
+✓ Zero payment is rejected
+
+✓ Self-payment is rejected
+
+✓ Shielded output is created for receiver
+
+✓ Change output is returned to sender
+
+✓ Insufficient shielded value fails
+
+✓ Double spend fails
+#### Withdrawals
+✓ Registered user can withdraw
+
+✓ Zero withdrawal is rejected
+
+✓ Unregistered user is rejected
+
+✓ Shielded input is consumed
+
+✓ Destination receives unshielded output
+
+✓ Double withdrawal of the same coin fails
+
+### Disclaimer
+
+This project is intended for research, development, and testing.
+
+It has not been audited and should not be used to secure real funds without:
+
+Comprehensive testing
+Toolchain compatibility verification
+Security review
+Independent audit
+Production-grade credential verification
+Secure wallet implementation
 
 
 Built with ❤️
